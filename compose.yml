@@ -8,7 +8,7 @@ services:
       - ./etc/nginx/conf.d:/etc/nginx/conf.d
       - ./public:/public
     ports:
-      - "80:80"
+      - "127.0.0.1:80:80"
     networks:
       - my_network
 
@@ -48,7 +48,7 @@ services:
       - mysql:/var/lib/mysql
       - ./sql:/docker-entrypoint-initdb.d
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     networks:
       - my_network
     deploy:
