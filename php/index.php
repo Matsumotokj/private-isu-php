@@ -25,6 +25,7 @@ if (is_file($file)) {
 
 const POSTS_PER_PAGE = 20;
 const UPLOAD_LIMIT = 10 * 1024 * 1024;
+const IMAGE_DIR = '/home/public/image';
 
 // memcached session
 $memd_addr = '127.0.0.1:11211';
@@ -404,6 +405,13 @@ $app->get('/image/{id}.{ext}', function (Request $request, Response $response, $
     if (($args['ext'] == 'jpg' && $post['mime'] == 'image/jpeg') ||
         ($args['ext'] == 'png' && $post['mime'] == 'image/png') ||
         ($args['ext'] == 'gif' && $post['mime'] == 'image/gif')) {
+        // 次からは nginx が直接返せるように、ファイルに保存する（書きかけを見せないよう、別名で書いてから名前を変える）
+        $path = IMAGE_DIR . "/{$post['id']}.{$args['ext']}";
+        $tmp = $path . '.' . getmypid();
+        if (@file_put_contents($tmp, $post['imgdata']) !== false) {
+            rename($tmp, $path);
+        }
+
         $response->getBody()->write($post['imgdata']);
         return $response->withHeader('Content-Type', $post['mime']);
     }
